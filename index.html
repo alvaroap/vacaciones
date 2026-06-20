@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vacaciones · Julio 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAF8F3;
+    --ink:#2A2B25;
+    --muted:#74756C;
+    --line:#E7E4DA;
+    --card-bg:#FFFFFF;
+    --cabo:#5C7A40;
+    --cabo-soft:#E8EFDD;
+    --medas:#C2932A;
+    --medas-soft:#FAF0D8;
+    --neutral:#9A9A91;
+    --neutral-soft:#EFEEE8;
+    --radius:16px;
+    --radius-sm:10px;
+    --shadow:0 1px 2px rgba(40,40,30,.06), 0 6px 16px rgba(40,40,30,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:96px;
+  }
+  h1,h2,h3{font-family:'Outfit',sans-serif;}
+  .app{max-width:640px;margin:0 auto;padding:0 16px;}
+  header.top{
+    position:sticky; top:0; z-index:5;
+    background:var(--bg);
+    padding:18px 16px 12px;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:baseline; justify-content:space-between;
+  }
+  header.top h1{font-size:1.25rem; font-weight:700; margin:0;}
+  header.top .range{font-size:.85rem; color:var(--muted);}
+  svg.ic{color:var(--muted); flex:0 0 auto;}
+  .destino-header{
+    margin:28px 0 14px;
+    border-radius:var(--radius);
+    padding:16px 18px;
+    background:var(--accent-soft);
+    border:1px solid var(--line);
+    border-left:6px solid var(--accent);
+  }
+  .destino-header h2{margin:0 0 2px; font-size:1.1rem; color:var(--accent-deep, var(--ink));}
+  .destino-header .fechas{font-size:.82rem; color:var(--muted); margin-bottom:10px;}
+  .destino-header .info-row{
+    display:flex; gap:8px; align-items:flex-start;
+    font-size:.86rem; line-height:1.4; margin-top:6px;
+  }
+  .day-row{
+    display:grid; grid-template-columns:54px 1fr; gap:10px;
+    padding:14px 0;
+    border-top:1px solid var(--line);
+    cursor:pointer;
+  }
+  .day-row:first-of-type{border-top:none;}
+  .day-label{text-align:left; padding-top:2px;}
+  .day-weekday{display:block; font-size:.68rem; letter-spacing:.06em; color:var(--muted); font-weight:600;}
+  .day-num{display:inline-block; font-size:1.5rem; font-weight:700; margin-top:2px;}
+  .day-row.today .day-num{
+    background:var(--ink); color:#fff; border-radius:50%;
+    width:38px; height:38px; line-height:38px; text-align:center; font-size:1.1rem;
+  }
+  .cards{display:flex; flex-direction:column; gap:8px;}
+  .card{
+    background:var(--card-bg);
+    border-left:4px solid var(--card-accent, var(--neutral));
+    border-radius:var(--radius-sm);
+    box-shadow:var(--shadow);
+    padding:9px 12px;
+    display:flex; gap:10px; align-items:flex-start;
+  }
+  .card-title{font-weight:600; font-size:.93rem;}
+  .card-time{font-size:.8rem; color:var(--time-color, #4C6EF5); font-weight:500; margin-top:1px;}
+  .card-notes{font-size:.78rem; color:var(--muted); margin-top:2px;}
+  .card.banner{
+    border-left-color:var(--neutral); background:var(--neutral-soft);
+    font-style:italic; color:#5b5c54;
+  }
+  .empty-hint{font-size:.8rem; color:var(--muted); border:1px dashed var(--line); border-radius:var(--radius-sm); padding:10px 12px;}
+  .fab{
+    position:fixed; right:20px; bottom:24px;
+    width:56px; height:56px; border-radius:50%;
+    background:var(--ink); color:#fff; border:none;
+    font-size:1.8rem; line-height:1; cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .fab:active{transform:scale(.96);}
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,20,16,.45);
+    display:flex; align-items:flex-end; justify-content:center;
+    z-index:20;
+  }
+  .overlay.hidden{display:none;}
+  .modal{
+    background:#fff; width:100%; max-width:560px;
+    border-radius:20px 20px 0 0; padding:20px 18px 24px;
+    max-height:85vh; overflow-y:auto;
+  }
+  @media (min-width:680px){
+    .overlay{align-items:center;}
+    .modal{border-radius:20px;}
+  }
+  .modal-head{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px;}
+  .modal-head h3{margin:0; font-size:1.15rem;}
+  .badge{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 8px;
+    border-radius:20px; margin-top:6px;
+  }
+  .close-btn{background:none; border:none; font-size:1.4rem; color:var(--muted); cursor:pointer; line-height:1; padding:4px;}
+  .bookend-note{font-style:italic; color:var(--muted); margin:10px 0; font-size:.9rem;}
+  .activity-row{
+    display:flex; gap:10px; align-items:flex-start;
+    padding:10px 0; border-top:1px solid var(--line);
+  }
+  .activity-row:first-of-type{border-top:none;}
+  .activity-row .meta{flex:1;}
+  .activity-row .acts{display:flex; gap:4px; flex:0 0 auto;}
+  .icon-btn{background:none; border:none; cursor:pointer; padding:5px; color:var(--muted); border-radius:6px; font-size:.95rem;}
+  .icon-btn:hover{background:var(--neutral-soft); color:var(--ink);}
+  .add-activity-btn{
+    margin-top:14px; width:100%; padding:10px; border-radius:var(--radius-sm);
+    border:1px dashed var(--line); background:none; color:var(--ink);
+    font-weight:600; font-size:.88rem; cursor:pointer;
+  }
+  .add-activity-btn:hover{background:var(--neutral-soft);}
+  form.activity-form{margin-top:14px; display:none; flex-direction:column; gap:10px;}
+  form.activity-form.open{display:flex;}
+  form.activity-form label{font-size:.78rem; font-weight:600; color:var(--muted); display:block; margin-bottom:4px;}
+  form.activity-form input, form.activity-form select, form.activity-form textarea{
+    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px;
+    font-family:inherit; font-size:.9rem; background:#FCFBF8;
+  }
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .form-actions{display:flex; gap:8px; margin-top:4px;}
+  .btn{padding:9px 16px; border-radius:8px; border:none; font-weight:600; font-size:.88rem; cursor:pointer;}
+  .btn-primary{background:var(--ink); color:#fff;}
+  .btn-secondary{background:var(--neutral-soft); color:var(--ink);}
+  .resumen-final{text-align:center; color:var(--muted); font-size:.8rem; padding:30px 0 10px;}
+  :focus-visible{outline:2px solid #4C6EF5; outline-offset:2px;}
+</style>
+</head>
+<body>
+  <header class="top">
+    <h1>🏖️ Vacaciones</h1>
+    <span class="range">3–21 de julio 2026</span>
+  </header>
+  <div class="app">
+    <div id="agenda"></div>
+    <div class="resumen-final">Eso es todo — buen viaje 🧭</div>
+  </div>
+
+  <button class="fab" id="fabAdd" title="Añadir actividad" aria-label="Añadir actividad">+</button>
+
+  <div class="overlay hidden" id="overlay">
+    <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+  </div>
+
+<script>
+  // ---------- Datos ----------
+  let _uidCounter = 0;
+  function uid(){ _uidCounter += 1; return 'a' + Date.now().toString(36) + _uidCounter; }
+
+  const DESTINATIONS = {
+    cabodegata: {
+      id: 'cabodegata',
+      name: 'Cabo de Gata',
+      range: ['2026-07-05', '2026-07-10'],
+      color: '#E2793C',
+      soft: '#FBEAD4',
+      deep: '#B85A1E',
+      accommodation: { name: 'Mirador de la Sierra', subtitle: 'Isleta del Moro', address: 'C/ Delfines 4', cost: 885 },
+      diving: { total: 728, paid: 364 }
+    },
+    islasmedas: {
+      id: 'islasmedas',
+      name: 'Islas Medas',
+      range: ['2026-07-12', '2026-07-17'],
+      color: '#4FACC9',
+      soft: '#DFF6FB',
+      deep: '#2E7A93',
+      accommodation: { name: 'Empordà Apartament', subtitle: 'Peratallada', address: 'C/ Hospital 11', cost: 680 },
+      diving: { total: 639, paid: 316 }
+    }
+  };
+
+  const TYPE_LABELS = { viaje: 'Viaje', buceo: 'Buceo', museo: 'Museo / Visita', alojamiento: 'Alojamiento', otro: 'Otro' };
+
+  function buildDefaultData(){
+    const days = {};
+    const add = (date, destination, bookend, activities) => {
+      days[date] = {
+        destination,
+        bookend: bookend || null,
+        activities: activities.map(a => ({ id: uid(), notes: '', start: '', end: '', ...a }))
+      };
+    };
+
+    add('2026-07-03', null, 'Inicio de las vacaciones', []);
+
+    add('2026-07-05', 'cabodegata', null, [
+      { type: 'viaje', title: 'Viaje a Cabo de Gata' },
+      { type: 'alojamiento', title: 'Entrada · Mirador de la Sierra', notes: 'C/ Delfines 4' }
+    ]);
+    add('2026-07-06', 'cabodegata', null, [
+      { type: 'buceo', title: 'Inmersión', start: '10:30', end: '12:30' },
+      { type: 'buceo', title: 'Inmersión', start: '12:30', end: '14:30' }
+    ]);
+    add('2026-07-07', 'cabodegata', null, [
+      { type: 'buceo', title: 'Inmersión', start: '10:30', end: '12:30' },
+      { type: 'buceo', title: 'Inmersión', start: '12:30', end: '14:30' }
+    ]);
+    add('2026-07-08', 'cabodegata', null, [
+      { type: 'buceo', title: 'Inmersión', start: '10:30', end: '12:30' },
+      { type: 'buceo', title: 'Inmersión', start: '12:30', end: '14:30' },
+      { type: 'buceo', title: 'Salida nocturna', notes: 'Hora por confirmar' }
+    ]);
+    add('2026-07-09', 'cabodegata', null, [
+      { type: 'buceo', title: 'Inmersión', start: '10:30', end: '12:30' },
+      { type: 'buceo', title: 'Inmersión', start: '12:30', end: '14:30' }
+    ]);
+    add('2026-07-10', 'cabodegata', null, [
+      { type: 'alojamiento', title: 'Salida · Mirador de la Sierra' },
+      { type: 'viaje', title: 'Viaje de vuelta' }
+    ]);
+
+    add('2026-07-12', 'islasmedas', null, [
+      { type: 'viaje', title: 'Viaje a Islas Medas' },
+      { type: 'alojamiento', title: 'Entrada · Empordà Apartament', notes: 'C/ Hospital 11' }
+    ]);
+    add('2026-07-14', 'islasmedas', null, [
+      { type: 'buceo', title: 'Inmersión', start: '11:00', end: '13:00' },
+      { type: 'buceo', title: 'Inmersión', start: '14:30', end: '16:30' }
+    ]);
+    add('2026-07-15', 'islasmedas', null, [
+      { type: 'buceo', title: 'Inmersión', start: '11:00', end: '13:00' },
+      { type: 'buceo', title: 'Inmersión', start: '14:30', end: '16:30' }
+    ]);
+    add('2026-07-16', 'islasmedas', null, [
+      { type: 'buceo', title: 'Inmersión', start: '11:00', end: '13:00' },
+      { type: 'museo', title: 'Museo Dalí', start: '17:00', notes: 'Plaça Gala i Salvador Dalí, 5 (Figueres)' }
+    ]);
+    add('2026-07-17', 'islasmedas', null, [
+      { type: 'alojamiento', title: 'Salida · Empordà Apartament' },
+      { type: 'viaje', title: 'Viaje de vuelta' }
+    ]);
+
+    add('2026-07-21', null, 'Fin de las vacaciones', []);
+
+    return { days };
+  }
+
+  // ---------- Persistencia ----------
+  const STORAGE_KEY = 'vacaciones2026-v1';
+
+  function persist(data){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    catch (e) { console.warn('No se pudo guardar en localStorage', e); }
+  }
+
+  function loadData(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { console.warn('No se pudo leer localStorage', e); }
+    const fresh = buildDefaultData();
+    persist(fresh);
+    return fresh;
+  }
+
+  let appData = loadData();
+
+  // ---------- Utilidades de fecha ----------
+  function localISODate(d){
+    const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+  const TODAY_KEY = localISODate(new Date());
+
+  function dateFromKey(key){ return new Date(key + 'T00:00:00'); }
+
+  function dayLabel(key){
+    const d = dateFromKey(key);
+    let weekday = d.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
+    return { weekday: weekday.toUpperCase(), num: d.getDate() };
+  }
+  function fullDateLabel(key){
+    const d = dateFromKey(key);
+    const s = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function destinationForDate(key){
+    for (const id in DESTINATIONS){
+      const r = DESTINATIONS[id].range;
+      if (key >= r[0] && key <= r[1]) return id;
+    }
+    return null;
+  }
+  function escapeHTML(str){
+    return String(str).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+  function timeLabel(a){
+    if (a.start && a.end) return `${a.start}–${a.end}`;
+    if (a.start) return a.start;
+    return '';
+  }
+
+  // ---------- Iconos ----------
+  const ICONS = {
+    viaje: '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>',
+    buceo: '<path d="M2 7c1.4 1.4 2.8 1.4 4.2 0s2.8-1.4 4.2 0 2.8 1.4 4.2 0 2.8-1.4 4.2 0"/><path d="M2 13c1.4 1.4 2.8 1.4 4.2 0s2.8-1.4 4.2 0 2.8 1.4 4.2 0 2.8-1.4 4.2 0"/><path d="M2 19c1.4 1.4 2.8 1.4 4.2 0s2.8-1.4 4.2 0 2.8 1.4 4.2 0 2.8-1.4 4.2 0"/>',
+    museo: '<path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M12 3l9 7H3l9-7z"/><path d="M9 21v-6h6v6"/>',
+    alojamiento: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+    bookend: '<path d="M5 3v18"/><path d="M5 4h12l-2.5 4 2.5 4H5"/>',
+    otro: '<circle cx="12" cy="12" r="4"/>'
+  };
+  function iconSVG(type, size){
+    size = size || 18;
+    const inner = ICONS[type] || ICONS.otro;
+    return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+  }
+
+  // ---------- Render agenda ----------
+  function renderAgenda(){
+    const el = document.getElementById('agenda');
+    const keys = Object.keys(appData.days).sort();
+    if (keys.length === 0){
+      el.innerHTML = '<p class="empty-hint">Todavía no hay nada planeado. Pulsa el botón + para añadir la primera actividad.</p>';
+      return;
+    }
+    let html = '';
+    let prevDestination;
+    keys.forEach(key => {
+      const day = appData.days[key];
+      if (day.destination && day.destination !== prevDestination){
+        html += destinoHeaderHTML(day.destination);
+      }
+      prevDestination = day.destination;
+      html += dayRowHTML(key, day);
+    });
+    el.innerHTML = html;
+  }
+
+  function destinoHeaderHTML(destId){
+    const d = DESTINATIONS[destId];
+    const r1 = dayLabel(d.range[0]), r2 = dayLabel(d.range[1]);
+    const pendienteBuceo = d.diving.total - d.diving.paid;
+    return `
+      <div class="destino-header" style="--accent:${d.color}; --accent-soft:${d.soft}; --accent-deep:${d.deep};">
+        <h2>${escapeHTML(d.name)}</h2>
+        <div class="fechas">${r1.num} – ${r2.num} de julio</div>
+        <div class="info-row">${iconSVG('alojamiento', 16)}<span>${escapeHTML(d.accommodation.name)} · ${escapeHTML(d.accommodation.subtitle)} — ${escapeHTML(d.accommodation.address)} — ${d.accommodation.cost}€</span></div>
+        <div class="info-row">${iconSVG('buceo', 16)}<span>Buceo: ${d.diving.total}€ total · ${d.diving.paid}€ pagado · ${pendienteBuceo}€ pendiente</span></div>
+      </div>`;
+  }
+
+  function dayRowHTML(key, day){
+    const lbl = dayLabel(key);
+    const isToday = key === TODAY_KEY;
+    let cards = '';
+    if (day.bookend){
+      cards += `<div class="card banner">${iconSVG('bookend', 16)}<div class="card-title">${escapeHTML(day.bookend)}</div></div>`;
+    }
+    day.activities.forEach(a => {
+      const accent = day.destination ? DESTINATIONS[day.destination].color : 'var(--neutral)';
+      const deep = day.destination ? DESTINATIONS[day.destination].deep : '#4C6EF5';
+      cards += `<div class="card" style="--card-accent:${accent}; --time-color:${deep}">
+          ${iconSVG(a.type, 16)}
+          <div>
+            <div class="card-title">${escapeHTML(a.title)}</div>
+            ${timeLabel(a) ? `<div class="card-time">${escapeHTML(timeLabel(a))}</div>` : ''}
+            ${a.notes ? `<div class="card-notes">${escapeHTML(a.notes)}</div>` : ''}
+          </div>
+        </div>`;
+    });
+    if (!day.bookend && day.activities.length === 0){
+      cards += `<div class="empty-hint">Sin actividades · pulsa para añadir</div>`;
+    }
+    return `<div class="day-row ${isToday ? 'today' : ''}" onclick="openDayModal('${key}')">
+        <div class="day-label"><span class="day-weekday">${lbl.weekday}</span><span class="day-num">${lbl.num}</span></div>
+        <div class="cards">${cards}</div>
+      </div>`;
+  }
+
+  // ---------- Modal ----------
+  let modalState = { date: null, editingId: null, isNew: false, showForm: false };
+
+  function ensureDay(key){
+    if (!appData.days[key]){
+      appData.days[key] = { destination: destinationForDate(key), bookend: null, activities: [] };
+    }
+    return appData.days[key];
+  }
+
+  function openDayModal(key){
+    modalState = { date: key, editingId: null, isNew: false, showForm: false };
+    renderModal();
+    showOverlay();
+  }
+  function openNewActivityModal(){
+    let def = TODAY_KEY;
+    if (def < '2026-07-03' || def > '2026-07-21') def = '2026-07-03';
+    modalState = { date: def, editingId: null, isNew: true, showForm: true };
+    renderModal();
+    showOverlay();
+  }
+  function showOverlay(){ document.getElementById('overlay').classList.remove('hidden'); }
+  function closeModal(){
+    document.getElementById('overlay').classList.add('hidden');
+    modalState = { date: null, editingId: null, isNew: false, showForm: false };
+  }
+
+  function renderModal(){
+    const modal = document.getElementById('modal');
+    const key = modalState.date;
+    const day = appData.days[key] || { destination: destinationForDate(key), bookend: null, activities: [] };
+    const destBadge = day.destination
+      ? `<span class="badge" style="background:${DESTINATIONS[day.destination].soft}; color:${DESTINATIONS[day.destination].deep}">${escapeHTML(DESTINATIONS[day.destination].name)}</span>`
+      : '';
+
+    let activitiesHTML = '';
+    const deepColor = day.destination ? DESTINATIONS[day.destination].deep : '#4C6EF5';
+    day.activities.forEach(a => {
+      activitiesHTML += `
+        <div class="activity-row" style="--time-color:${deepColor}">
+          ${iconSVG(a.type, 18)}
+          <div class="meta">
+            <div class="card-title">${escapeHTML(a.title)}</div>
+            ${timeLabel(a) ? `<div class="card-time">${escapeHTML(timeLabel(a))}</div>` : ''}
+            ${a.notes ? `<div class="card-notes">${escapeHTML(a.notes)}</div>` : ''}
+          </div>
+          <div class="acts">
+            <button class="icon-btn" onclick="startEdit('${a.id}')" title="Editar" aria-label="Editar">✏️</button>
+            <button class="icon-btn" onclick="deleteActivity('${a.id}')" title="Eliminar" aria-label="Eliminar">🗑️</button>
+          </div>
+        </div>`;
+    });
+    if (!activitiesHTML){
+      activitiesHTML = `<p class="card-notes" style="margin:10px 0;">Todavía no hay actividades este día.</p>`;
+    }
+
+    const dateField = modalState.isNew
+      ? `<label>Día<input type="date" id="f-date" value="${key}" min="2026-07-03" max="2026-07-21" required></label>`
+      : '';
+
+    modal.innerHTML = `
+      <div class="modal-head">
+        <div>
+          <h3>${modalState.isNew ? 'Nueva actividad' : escapeHTML(fullDateLabel(key))}</h3>
+          ${destBadge}
+        </div>
+        <button class="close-btn" onclick="closeModal()" aria-label="Cerrar">×</button>
+      </div>
+      ${day.bookend ? `<div class="bookend-note">🚩 ${escapeHTML(day.bookend)}</div>` : ''}
+      ${modalState.isNew ? '' : `<div id="activities-list">${activitiesHTML}</div>`}
+      ${modalState.isNew ? '' : `<button class="add-activity-btn" id="toggleFormBtn" onclick="toggleForm()">+ Añadir actividad</button>`}
+      <form class="activity-form ${modalState.showForm || modalState.isNew ? 'open' : ''}" id="activityForm" onsubmit="saveActivity(event)">
+        ${dateField}
+        <label>Título<input type="text" id="f-title" required placeholder="Ej. Inmersión, Cena, Visita..."></label>
+        <label>Tipo
+          <select id="f-type">
+            ${Object.keys(TYPE_LABELS).map(t => `<option value="${t}">${TYPE_LABELS[t]}</option>`).join('')}
+          </select>
+        </label>
+        <div class="row2">
+          <label>Hora inicio<input type="time" id="f-start"></label>
+          <label>Hora fin<input type="time" id="f-end"></label>
+        </div>
+        <label>Notas<textarea id="f-notes" rows="2" placeholder="Dirección, observaciones..."></textarea></label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Guardar</button>
+          <button type="button" class="btn btn-secondary" onclick="cancelForm()">Cancelar</button>
+        </div>
+      </form>
+    `;
+
+    if (modalState.editingId){
+      const a = day.activities.find(x => x.id === modalState.editingId);
+      if (a){
+        document.getElementById('f-title').value = a.title;
+        document.getElementById('f-type').value = a.type;
+        document.getElementById('f-start').value = a.start || '';
+        document.getElementById('f-end').value = a.end || '';
+        document.getElementById('f-notes').value = a.notes || '';
+      }
+    }
+    if (modalState.showForm || modalState.isNew){
+      setTimeout(() => { const t = document.getElementById('f-title'); if (t) t.focus(); }, 50);
+    }
+  }
+
+  function toggleForm(){
+    modalState.editingId = null;
+    modalState.showForm = true;
+    renderModal();
+  }
+  function cancelForm(){
+    modalState.showForm = false;
+    modalState.editingId = null;
+    if (modalState.isNew) closeModal();
+    else renderModal();
+  }
+  function startEdit(id){
+    modalState.editingId = id;
+    modalState.showForm = true;
+    renderModal();
+  }
+  function deleteActivity(id){
+    const day = appData.days[modalState.date];
+    if (!day) return;
+    if (!confirm('¿Eliminar esta actividad?')) return;
+    day.activities = day.activities.filter(a => a.id !== id);
+    persist(appData);
+    renderModal();
+    renderAgenda();
+  }
+  function saveActivity(e){
+    e.preventDefault();
+    const key = modalState.isNew ? document.getElementById('f-date').value : modalState.date;
+    if (!key) return;
+    const title = document.getElementById('f-title').value.trim();
+    if (!title) return;
+    const type = document.getElementById('f-type').value;
+    const start = document.getElementById('f-start').value;
+    const end = document.getElementById('f-end').value;
+    const notes = document.getElementById('f-notes').value.trim();
+
+    const day = ensureDay(key);
+    if (modalState.editingId){
+      const a = day.activities.find(x => x.id === modalState.editingId);
+      if (a){ a.title = title; a.type = type; a.start = start; a.end = end; a.notes = notes; }
+    } else {
+      day.activities.push({ id: uid(), title, type, start, end, notes });
+    }
+    day.activities.sort((a, b) => (a.start || '99:99').localeCompare(b.start || '99:99'));
+    persist(appData);
+
+    if (modalState.isNew){
+      closeModal();
+      renderAgenda();
+      setTimeout(() => highlightDay(key), 100);
+    } else {
+      modalState.editingId = null;
+      modalState.showForm = false;
+      renderModal();
+      renderAgenda();
+    }
+  }
+  function highlightDay(key){
+    document.querySelectorAll('.day-row').forEach(r => {
+      if (r.getAttribute('onclick') === `openDayModal('${key}')`){
+        r.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        r.style.transition = 'background .3s';
+        r.style.background = '#FFF3CF';
+        setTimeout(() => { r.style.background = ''; }, 1200);
+      }
+    });
+  }
+
+  // ---------- Eventos globales ----------
+  document.getElementById('fabAdd').addEventListener('click', openNewActivityModal);
+  document.getElementById('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  renderAgenda();
+  window.addEventListener('load', () => {
+    const todayRow = document.querySelector('.day-row.today');
+    if (todayRow) todayRow.scrollIntoView({ block: 'center' });
+  });
+</script>
+</body>
+</html>
